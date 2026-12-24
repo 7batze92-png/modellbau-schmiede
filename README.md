@@ -17,7 +17,7 @@ Auf dem iPhone in Safari „Teilen → Zum Home-Bildschirm“ wählen. Auf Andro
 
 ## Verschlüsselter Geräteabgleich
 
-1. Ein separates **privates** GitHub-Repository anlegen, etwa `modellbau-schmiede-daten`, und mit einer README initialisieren.
+1. Das bereits angelegte [private Daten-Repository](https://github.com/7batze92-png/modellbau-schmiede-daten) verwenden.
 2. Unter https://github.com/settings/personal-access-tokens/new einen Fine-grained Personal Access Token nur für dieses Daten-Repository erstellen. „Contents: Read and write“ erlauben. Ein Ablaufdatum wählen.
 3. In der App unter „Sicherung & Geräte“ Repository, Token und eine lange Passphrase mit mindestens 12 Zeichen eintragen und die Verbindung prüfen. Bei einem leeren Daten-Repository wird der lokale Stand hochgeladen.
 4. Auf dem zweiten Gerät dasselbe Repository und dieselbe Passphrase sowie einen gültigen Token eintragen. Bei einem vorhandenen Stand die gewünschte Richtung auswählen.
@@ -28,14 +28,13 @@ Der Abgleich läuft beim Öffnen, nach Änderungen und regelmäßig bei sichtbar
 
 ## Entwicklung
 
-Node.js 22.13 oder neuer verwenden.
+Node.js 24 verwenden.
 
 ```sh
-npm install
+npm ci
 npm run dev:pages
+npm run check
 npm run build:pages
 ```
 
 Der statische Build liegt in `dist-pages/`. GitHub Actions baut und veröffentlicht Änderungen auf `main` über den Workflow `pages.yml`. Unter Repository → Settings → Pages muss als Quelle „GitHub Actions“ eingestellt sein.
-
-Die zusätzliche Sites-/Worker-Variante bleibt mit `npm run dev` und `npm run build` verfügbar. Sie nutzt serverseitige Anmeldung und D1. GitHub Pages stellt ausschließlich den statischen Build bereit.
