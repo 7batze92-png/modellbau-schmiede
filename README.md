@@ -31,7 +31,7 @@ Der Abgleich läuft beim Öffnen, nach Änderungen und regelmäßig bei sichtbar
 Node.js 22.13 oder neuer verwenden.
 
 ```sh
-npm ci
+npm install
 npm run dev:pages
 npm run build:pages
 ```
