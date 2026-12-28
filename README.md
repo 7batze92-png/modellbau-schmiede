@@ -22,6 +22,8 @@ Im Scan-Dialog lassen sich private Referenzen hinzufügen, bearbeiten und lösch
 
 Die Erkennung nutzt zwei OCR-Durchläufe bei Bedarf, prüft JAN-Prüfziffern und berücksichtigt den Hersteller bei Artikelnummern. Mehrdeutige Treffer bleiben zur Prüfung offen. Ein scharfes Foto ohne Spiegelungen verbessert die Ergebnisse.
 
+Die Trefferliste berücksichtigt auch unvollständige Artikelnummern, typische Lesefehler und ähnliche Modellnamen. Mit „Nummer/Barcode nachscannen“ lässt sich ein zusätzliches Detailfoto auswerten. Über die Scalemates-Suche lässt sich ein Suchtext ausdrücklich im Browser öffnen. Die App überträgt dabei kein Foto und ruft die Scalemates-Datenbank nicht automatisch ab.
+
 ## Vorhandene Werkstatt übernehmen
 
 1. In der bisherigen [Modellbau Schmiede](https://model-workshop-atelier.turfyquail6.chatgpt.site/) oben auf „Sicherung & Geräte“ klicken.

@@ -5,6 +5,50 @@ const normalize = (s:string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,""
 const words = (s:string) => normalize(s).split(" ").filter(t=>t.length>1);
 const stop = new Set(["the","model","kit","scale","plastic","assembly","series","made","japan","and"]);
 
+function similarity(a:string,b:string) {
+  if(a===b) return 1;
+  if(Math.min(a.length,b.length)<3) return 0;
+  if(a.startsWith(b) || b.startsWith(a)) return Math.min(a.length,b.length)/Math.max(a.length,b.length);
+  if(Math.abs(a.length-b.length)>2) return 0;
+  let row=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++) {
+    const next=[i];
+    for(let j=1;j<=b.length;j++) next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));
+    row=next;
+  }
+  const distance=row[b.length];
+  return distance<=2 && Math.max(a.length,b.length)>=5 ? 1-distance/Math.max(a.length,b.length) : 0;
+}
+
+export function findCandidates(text:string,known:ScanDetails[],barcode="") {
+  const normalized=normalize(text), tokens=words(text);
+  const rawCodes=(text.match(/\b[a-z0-9]{3,14}\b/gi) || []).filter(t=>/\d/.test(t)).map(t=>t.toUpperCase());
+  // OCR often confuses these characters in otherwise numeric strings.
+  const numericCodes=rawCodes.map(t=>t.replace(/O/g,"0").replace(/[IL]/g,"1").replace(/S/g,"5").replace(/B/g,"8").replace(/Z/g,"2")).filter(t=>/^\d{3,14}$/.test(t));
+  const jan=barcode || (text.match(/\b\d{12,13}\b/g) || []).find(validJan) || "";
+  const seen=new Set<string>();
+  return known.flatMap(kit=>{
+    const key=[normalize(kit.manufacturer),kit.number || kit.jan || normalize(kit.name),kit.scale].join("|");
+    if(seen.has(key)) return [];
+    seen.add(key);
+    const maker=!!kit.manufacturer && (" "+normalized+" ").includes(" "+normalize(kit.manufacturer)+" ");
+    const code=kit.number.toUpperCase();
+    const exact=!!jan && (kit.jan===jan || kit.number===jan) ||
+      code.length>=4 && (rawCodes.includes(code) || numericCodes.includes(code));
+    const partial=!exact && code.length>=4 && numericCodes.some(n=>n.length>=3 && n.length<code.length && code.includes(n));
+    const nameParts=[...new Set(words(kit.name).filter(t=>!stop.has(t) && t.length>=3))];
+    const hits=nameParts.map(p=>Math.max(0,...tokens.map(t=>similarity(p,t)))).filter(s=>s>=.72);
+    const nameScore=hits.reduce((a,b)=>a+b,0);
+    const distinctive=nameParts.some(p=>p.length>=5 && tokens.some(t=>similarity(p,t)>=.85));
+    const scale=text.match(/\b1\s*[:/]\s*(\d{1,3})\b/);
+    const scaleConflict=!!scale && !!kit.scale && kit.scale!=="1:"+scale[1];
+    if(!exact && !(partial && maker) && !(nameScore>=1.5 || distinctive || maker && nameScore>=.85)) return [];
+    const score=(exact?12:0)+(partial?4:0)+(maker?3:0)+nameScore*2-(scaleConflict?5:0);
+    const reason=exact?"Nummer oder Barcode":partial?"Teilnummer und Hersteller": "Ähnlicher Modellname";
+    return [{kit,score,reason}];
+  }).sort((a,b)=>b.score-a.score).slice(0,6);
+}
+
 export function validJan(s:string) {
   if(!/^\d{12,13}$/.test(s)) return false;
   const digits=[...s].map(Number), check=digits.pop()!;

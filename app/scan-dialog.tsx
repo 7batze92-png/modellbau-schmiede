@@ -1,11 +1,11 @@
 "use client";
 import { assetUrl } from "@/lib/workspace-store";
-import { useEffect, useRef, useState } from "react";
-import { Camera, Check, Database, ImagePlus, LoaderCircle, ScanLine, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Camera, Check, Database, ExternalLink, ImagePlus, LoaderCircle, ScanLine, X } from "lucide-react";
 import type { Worker } from "tesseract.js";
 import type { Kit } from "@/lib/workshop";
-import { suggestKit } from "@/lib/recognition";
-import { scanReferences, type ScanReference } from "@/lib/scan-reference";
+import { findCandidates, suggestKit } from "@/lib/recognition";
+import { scanReferences, type ScanReference, type ScanDetails } from "@/lib/scan-reference";
 import { manufacturerReferences } from "@/lib/scan-manufacturer";
 import ScanReferenceManager from "@/app/scan-reference-manager";
 
@@ -62,11 +62,14 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
   const [references,setReferences]=useState<ScanReference[]>([]);
   const [manage,setManage]=useState(false);
   const [barcode,setBarcode]=useState("");
+  const [picked,setPicked]=useState<ScanDetails|null>(null);
+  const [lookup,setLookup]=useState<string|null>(null);
   useEffect(()=>{void scanReferences().then(setReferences).catch(()=>setError("Scan-Datenbank konnte nicht geladen werden."));},[manage]);
   const worker = useRef<Worker | null>(null);
   const cancelled = useRef(false);
   const choose = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
+  const detailPhoto = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
     cancelled.current = false;
@@ -80,17 +83,19 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
       document.body.style.overflow = old; window.removeEventListener("keydown",key);
     };
   }, [onClose]);
-  async function read(file?: File) {
+  async function read(file?: File, supplement=false) {
     if (!file) return;
-    setError(""); setText(""); setBarcode(""); setProgress(0); setPhase("reading");
+    const previousText=supplement ? text : "";
+    const previousBarcode=supplement ? barcode : "";
+    setError(""); setText(previousText); setBarcode(previousBarcode); setPicked(null); setLookup(null); setProgress(0); setPhase("reading");
     let local: Worker | null = null;
-    let preparedImage = "";
+    let preparedImage = supplement ? image : "";
     try {
       const prepared = await prepare(file);
       if (cancelled.current) return;
-      preparedImage = prepared.image;
-      setImage(prepared.image);
-      setBarcode(prepared.barcode);
+      preparedImage = supplement ? image : prepared.image;
+      if(!supplement) setImage(prepared.image);
+      setBarcode(prepared.barcode || previousBarcode);
       const { createWorker } = await import("tesseract.js");
       local = await createWorker("deu+eng", 1, {
         workerPath: assetUrl("/ocr/worker.min.js"),
@@ -108,7 +113,7 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
       const result = await local.recognize(prepared.contrast);
       if (cancelled.current) return;
       let recognized=result.data.text;
-      if(result.data.confidence<75 || !suggestKit(recognized,[...references,...manufacturerReferences,...kits],prepared.barcode).matchName) {
+      if(result.data.confidence<75 || !suggestKit(recognized,[...references,...manufacturerReferences,...kits],prepared.barcode || previousBarcode).matchName) {
         try {
           await local.setParameters({tessedit_pageseg_mode:PSM.AUTO});
           const second=await local.recognize(prepared.scan);
@@ -119,7 +124,7 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
           recognized=recognized+"\n"+other;
         } catch { if(cancelled.current) return; }
       }
-      setText(recognized);
+      setText([previousText,recognized].filter(Boolean).join("\n"));
       if (!recognized.trim()) setError("Kein Text erkannt. Du kannst die Angaben trotzdem manuell ergänzen.");
       setPhase("review");
     } catch {
@@ -131,7 +136,10 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
       if (local) { await local.terminate().catch(() => {}); if (worker.current === local) worker.current = null; }
     }
   }
-  const suggestion = suggestKit(text, [...references,...manufacturerReferences,...kits],barcode);
+  const known=useMemo(()=>[...references,...manufacturerReferences,...kits],[references,kits]);
+  const suggestion = picked ? {...picked,matchName:picked.name} : suggestKit(text,known,barcode);
+  const candidates=useMemo(()=>phase==="review" ? findCandidates(text,known,barcode) : [],[phase,text,known,barcode]);
+  const search=lookup ?? [suggestion.manufacturer,suggestion.number || suggestion.jan || suggestion.name].filter(Boolean).join(" ");
   function draft() {
     onDraft({ kind: "kit", name: suggestion.name, manufacturer: suggestion.manufacturer,
       number: suggestion.number, numberLabel:suggestion.numberLabel, jan:suggestion.jan, scale: suggestion.scale || "", status: "Ungebaut",
@@ -144,6 +152,7 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
       <p className="scan-description">Fotografiere die gut lesbare Vorderseite oder Stirnseite eines Kartons. Hersteller, Modell, Artikelnummer und Maßstab werden als Vorschläge erkannt.</p>
       <input ref={choose} className="hidden-input" type="file" accept="image/*" onChange={e => { void read(e.target.files?.[0]); e.target.value = ""; }}/>
       <input ref={camera} className="hidden-input" type="file" accept="image/*" capture="environment" onChange={e => { void read(e.target.files?.[0]); e.target.value = ""; }}/>
+      <input ref={detailPhoto} className="hidden-input" type="file" accept="image/*" onChange={e=>{void read(e.target.files?.[0],true);e.target.value="";}}/>
       {manage ? <ScanReferenceManager onClose={()=>setManage(false)}/> : <>
       {phase === "choose" && <div className="scan-drop"><ScanLine size={38} strokeWidth={1.4}/><strong>Foto auswählen</strong><span>Ein Karton pro Scan liefert die besten Ergebnisse.</span></div>}
       {image && phase !== "choose" && <div className="scan-photo"><img src={image} alt="Ausgewählter Bausatzkarton"/></div>}
@@ -158,7 +167,20 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
           {suggestion.matchName && <small>Abgleich mit deiner privaten Scan-Datenbank oder Sammlung</small>}
         </div>
         <button className="text-btn" onClick={() => setShowText(v => !v)}>{showText ? "Erkannten Text ausblenden" : "Erkannten Text ansehen"}</button>
-        {showText && <label>Erkannten Text bei Bedarf korrigieren<textarea className="ocr-text" rows={7} value={text} onChange={e=>setText(e.target.value)}/></label>}
+        {showText && <label>Erkannten Text bei Bedarf korrigieren<textarea className="ocr-text" rows={7} value={text} onChange={e=>{setText(e.target.value);setPicked(null);setLookup(null);}}/></label>}
+        {!!candidates.length && <div className="settings-content">
+          <strong>Passende Datenbanktreffer</strong>
+          <small>Auch Teilnummern und ähnliche Modellnamen werden berücksichtigt. Bitte die Variante prüfen.</small>
+          {candidates.map(({kit,reason},i)=><div className="accessory-row" key={kit.manufacturer+kit.number+kit.jan+kit.name+i}>
+            <strong>{kit.name}</strong><p>{[kit.manufacturer,kit.number && "Nr. "+kit.number,kit.jan && "JAN "+kit.jan,kit.scale,reason].filter(Boolean).join(" · ")}</p>
+            <button type="button" className="secondary-btn" onClick={()=>{setPicked(kit);setLookup(null);}}><Check size={16}/>Diesen Treffer wählen</button>
+          </div>)}
+        </div>}
+        <div className="settings-content">
+          <label>Bei Scalemates suchen<input value={search} onChange={e=>setLookup(e.target.value)} placeholder="Hersteller, Nummer oder Modell"/></label>
+          {search.trim() && <a className="secondary-btn" href={"https://www.scalemates.com/search.php?q="+encodeURIComponent(search.trim())} target="_blank" rel="noopener noreferrer"><ExternalLink size={16}/>Suche bei Scalemates öffnen</a>}
+          <small>Der Suchtext wird beim Öffnen an Scalemates übergeben. Das Foto bleibt im Browser.</small>
+        </div>
         <p className="scan-hint">Bitte prüfe die Angaben im nächsten Schritt. Du kannst sie vor dem Speichern ändern.</p>
       </>}
       {error && <p className="error" role="alert">{error}</p>}
@@ -166,6 +188,7 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
         {phase !== "reading" && <><button className="secondary-btn" onClick={() => camera.current?.click()}><Camera size={17}/>Kamera</button>
           <button className="secondary-btn" onClick={() => choose.current?.click()}><ImagePlus size={17}/>Foto wählen</button></>}
         {phase === "review" && <button className="primary-btn" onClick={draft}><Check size={17}/>Angaben prüfen</button>}
+        {phase === "review" && <button className="secondary-btn" onClick={()=>detailPhoto.current?.click()}><ImagePlus size={17}/>Nummer/Barcode nachscannen</button>}
         {phase === "reading" && <button className="secondary-btn" onClick={onClose}>Abbrechen</button>}
         {phase === "choose" && <button className="secondary-btn" onClick={()=>setManage(true)}><Database size={17}/>Scan-Datenbank ({references.length})</button>}
       </div>

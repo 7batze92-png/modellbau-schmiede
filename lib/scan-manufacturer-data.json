@@ -1,220 +1,493 @@
 [
   {
-    "name": "Ford Mustang GT4",
-    "manufacturer": "Tamiya",
-    "number": "24354",
-    "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "source": "https://www.tamiya.com/english/products/12031/index.html",
+    "scale": "1:12",
+    "name": "Mini Cooper 1.3i",
+    "number": "12031",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Mazda MX-5 RF",
-    "manufacturer": "Tamiya",
-    "number": "24353",
-    "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "source": "https://www.tamiya.com/english/products/12036/index.html",
+    "scale": "1:12",
+    "name": "Tyrrell P34 SIX WHEELER (w/PHOTO-ETCHED PARTS)",
+    "number": "12036",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Mazda Savanna RX-7",
-    "manufacturer": "Tamiya",
-    "number": "24375",
+    "source": "https://www.tamiya.com/english/products/24039/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "MORRIS MINI COOPER 1275S Mk.I",
+    "number": "24039",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Honda Prelude (BF1)",
-    "manufacturer": "Tamiya",
-    "number": "24373",
+    "source": "https://www.tamiya.com/english/products/24058/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "BMW M635CSi",
+    "number": "24058",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Porsche 911 GT3 RS (992)",
-    "manufacturer": "Tamiya",
-    "number": "24370",
+    "source": "https://www.tamiya.com/english/products/24078/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "NISSAN SILVIA K's",
+    "number": "24078",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Nissan Fairlady 240Z Street-Custom",
-    "manufacturer": "Tamiya",
-    "number": "24367",
+    "source": "https://www.tamiya.com/english/products/24085/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "EUNOS ROADSTER",
+    "number": "24085",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Mercedes-Benz 300 SL Full-View",
-    "manufacturer": "Tamiya",
-    "number": "24366",
+    "source": "https://www.tamiya.com/english/products/24087/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "NISSAN FAIRLADY 300 ZX TURBO",
+    "number": "24087",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "GMA T.50",
-    "manufacturer": "Tamiya",
-    "number": "24364",
+    "source": "https://www.tamiya.com/english/products/24090/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "NISSAN SKYLINE GT-R",
+    "number": "24090",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Nissan Z",
-    "manufacturer": "Tamiya",
-    "number": "24363",
+    "source": "https://www.tamiya.com/english/products/24108/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "MITSUBISHI GTO TWIN TURBO",
+    "number": "24108",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Subaru BRZ (ZD8)",
-    "manufacturer": "Tamiya",
-    "number": "24362",
+    "source": "https://www.tamiya.com/english/products/24163/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "CASTROL TOYOTA TOM'S SUPRA GT",
+    "number": "24163",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Toyota GR 86",
-    "manufacturer": "Tamiya",
-    "number": "24361",
+    "source": "https://www.tamiya.com/english/products/24175/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "TAISAN STARCARD PORSCHE 911 GT2",
+    "number": "24175",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Nissan Fairlady 240ZG",
-    "manufacturer": "Tamiya",
-    "number": "24360",
+    "source": "https://www.tamiya.com/english/products/24184/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "CALSONIC SKYLINE GT-R",
+    "number": "24184",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "McLaren Senna",
-    "manufacturer": "Tamiya",
-    "number": "24355",
+    "source": "https://www.tamiya.com/english/products/24186/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "PORSCHE 911 GT1",
+    "number": "24186",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Lotus Europa Special",
-    "manufacturer": "Tamiya",
-    "number": "24358",
+    "source": "https://www.tamiya.com/english/products/24194/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "NISSAN SKYLINE 2000 GT-R HARD TOP",
+    "number": "24194",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Lotus Super 7 Series II",
-    "manufacturer": "Tamiya",
-    "number": "24357",
+    "source": "https://www.tamiya.com/english/products/24199/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?genre_item=e_101050"
+    "name": "SUBARU IMPREZA WRC '98 MONTE-CARLO",
+    "number": "24199",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Toyota GR Supra",
-    "manufacturer": "Tamiya",
-    "number": "24351",
+    "source": "https://www.tamiya.com/english/products/24210/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "NISSAN SKYLINE GT-R V-spec (R34)",
+    "number": "24210",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Toyota Gazoo Racing TS050 Hybrid",
-    "manufacturer": "Tamiya",
-    "number": "24349",
+    "source": "https://www.tamiya.com/english/products/24213/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "MITSUBISHI LANCER EVOLUTION VI",
+    "number": "24213",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Ford GT",
-    "manufacturer": "Tamiya",
-    "number": "24346",
+    "source": "https://www.tamiya.com/english/products/24218/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "SUBARU IMPREZA WRC '99",
+    "number": "24218",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Nissan 370Z Heritage Edition",
-    "manufacturer": "Tamiya",
-    "number": "24348",
+    "source": "https://www.tamiya.com/english/products/24219/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "CALSONIC SKYLINE GT-R (R34)",
+    "number": "24219",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Mercedes-AMG GT3",
-    "manufacturer": "Tamiya",
-    "number": "24345",
+    "source": "https://www.tamiya.com/english/products/24221/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "PEUGEOT 206 WRC",
+    "number": "24221",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Honda NSX",
-    "manufacturer": "Tamiya",
-    "number": "24344",
+    "source": "https://www.tamiya.com/english/products/24222/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "TOYOTA GT-One TS020",
+    "number": "24222",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Mazda MX-5",
-    "manufacturer": "Tamiya",
-    "number": "24342",
+    "source": "https://www.tamiya.com/english/products/24229/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "PORSCHE 911 GT3",
+    "number": "24229",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Nissan Skyline GT-R (R32) Nismo-Custom",
-    "manufacturer": "Tamiya",
-    "number": "24341",
+    "source": "https://www.tamiya.com/english/products/24231/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "SUBARU IMPREZA WRX STi",
+    "number": "24231",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Toyoda Model AA",
-    "manufacturer": "Tamiya",
-    "number": "24339",
+    "source": "https://www.tamiya.com/english/products/24235/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "AUSTIN MINI COOPER 1275S Mk.I",
+    "number": "24235",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Honda S600",
-    "manufacturer": "Tamiya",
-    "number": "24340",
+    "source": "https://www.tamiya.com/english/products/24240/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "SUBARU IMPREZA WRC 2001",
+    "number": "24240",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Porsche Turbo RSR Type 934 Jägermeister",
-    "manufacturer": "Tamiya",
-    "number": "24328",
+    "source": "https://www.tamiya.com/english/products/24245/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "Honda S2000",
+    "number": "24245",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Subaru BRZ",
-    "manufacturer": "Tamiya",
-    "number": "24324",
+    "source": "https://www.tamiya.com/english/products/24247/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "PORSCHE 911 GT2 ROAD VERSION CLUB SPORT",
+    "number": "24247",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Toyota 86",
-    "manufacturer": "Tamiya",
-    "number": "24323",
+    "source": "https://www.tamiya.com/english/products/24258/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "NISSAN SKYLINE GT-R V-spec II (R34)",
+    "number": "24258",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Lexus LFA",
-    "manufacturer": "Tamiya",
-    "number": "24319",
+    "source": "https://www.tamiya.com/english/products/24266/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "RALLY MECHANICS SET",
+    "number": "24266",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Nissan 370Z",
-    "manufacturer": "Tamiya",
-    "number": "24315",
+    "source": "https://www.tamiya.com/english/products/24275/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "PORSCHE CARRERA GT",
+    "number": "24275",
+    "manufacturer": "Tamiya"
   },
   {
-    "name": "Nissan GT-R",
-    "manufacturer": "Tamiya",
+    "source": "https://www.tamiya.com/english/products/24278/index.html",
+    "scale": "1:24",
+    "name": "ALPINE RENAULT A110 MONTE-CARLO '71",
+    "number": "24278",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24279/index.html",
+    "scale": "1:24",
+    "name": "PORSCHE 911 TURBO '88",
+    "number": "24279",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24281/index.html",
+    "scale": "1:24",
+    "name": "SUBARU IMPREZA WRC MONTE CARLO '05",
+    "number": "24281",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24282/index.html",
+    "scale": "1:24",
+    "name": "NISMO R34 GT-R Z-Tune",
+    "number": "24282",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24290/index.html",
+    "scale": "1:24",
+    "name": "MERCEDES-BENZ SLR McLaren",
+    "number": "24290",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24300/index.html",
+    "scale": "1:24",
+    "name": "NISSAN GT-R",
     "number": "24300",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24315/index.html",
     "scale": "1:24",
-    "source": "https://tamiya.com/english/products/list.html?absolutepage=2&cmdarticlesearch=1&field_sort=d&genre_item=e_101050"
+    "name": "NISSAN 370Z",
+    "number": "24315",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24317/index.html",
+    "scale": "1:24",
+    "name": "MERCEDES-BENZ SLR McLaren 722 EDITION",
+    "number": "24317",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24319/index.html",
+    "scale": "1:24",
+    "name": "LEXUS LFA",
+    "number": "24319",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24323/index.html",
+    "scale": "1:24",
+    "name": "TOYOTA 86",
+    "number": "24323",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24324/index.html",
+    "scale": "1:24",
+    "name": "SUBARU BRZ",
+    "number": "24324",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24328/index.html",
+    "scale": "1:24",
+    "name": "PORSCHE TURBO RSR TYPE 934 JAGERMEISTER",
+    "number": "24328",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24335/index.html",
+    "scale": "1:24",
+    "name": "NISSAN SKYLINE 2000 GT-R STREET-CUSTOM",
+    "number": "24335",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24338/index.html",
+    "scale": "1:24",
+    "name": "MERCEDES-BENZ 300 SL",
+    "number": "24338",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24339/index.html",
+    "scale": "1:24",
+    "name": "Toyoda MODEL AA",
+    "number": "24339",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24340/index.html",
+    "scale": "1:24",
+    "name": "Honda S600",
+    "number": "24340",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24341/index.html",
+    "scale": "1:24",
+    "name": "NISSAN SKYLINE GT-R (R32) NISMO-CUSTOM",
+    "number": "24341",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24342/index.html",
+    "scale": "1:24",
+    "name": "MAZDA MX-5",
+    "number": "24342",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24344/index.html",
+    "scale": "1:24",
+    "name": "NSX",
+    "number": "24344",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24345/index.html",
+    "scale": "1:24",
+    "name": "MERCEDES-AMG GT3",
+    "number": "24345",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24346/index.html",
+    "scale": "1:24",
+    "name": "FORD GT",
+    "number": "24346",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24348/index.html",
+    "scale": "1:24",
+    "name": "NISSAN 370Z Heritage edition",
+    "number": "24348",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24349/index.html",
+    "scale": "1:24",
+    "name": "TOYOTA GAZOO Racing TS050 HYBRID",
+    "number": "24349",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24351/index.html",
+    "scale": "1:24",
+    "name": "TOYOTA GR Supra",
+    "number": "24351",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24353/index.html",
+    "scale": "1:24",
+    "name": "MAZDA MX-5 RF",
+    "number": "24353",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24354/index.html",
+    "scale": "1:24",
+    "name": "FORD MUSTANG GT4",
+    "number": "24354",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24355/index.html",
+    "scale": "1:24",
+    "name": "McLAREN SENNA",
+    "number": "24355",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24357/index.html",
+    "scale": "1:24",
+    "name": "LOTUS SUPER 7 SERIES II",
+    "number": "24357",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24358/index.html",
+    "scale": "1:24",
+    "name": "LOTUS EUROPA SPECIAL",
+    "number": "24358",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24360/index.html",
+    "scale": "1:24",
+    "name": "NISSAN FAIRLADY 240ZG",
+    "number": "24360",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24361/index.html",
+    "scale": "1:24",
+    "name": "TOYOTA GR 86",
+    "number": "24361",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24362/index.html",
+    "scale": "1:24",
+    "name": "SUBARU BRZ (ZD8)",
+    "number": "24362",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24363/index.html",
+    "scale": "1:24",
+    "name": "NISSAN Z",
+    "number": "24363",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24364/index.html",
+    "scale": "1:24",
+    "name": "GMA T.50",
+    "number": "24364",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24366/index.html",
+    "scale": "1:24",
+    "name": "“FULL-VIEW” MERCEDES-BENZ 300 SL",
+    "number": "24366",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24367/index.html",
+    "scale": "1:24",
+    "name": "NISSAN FAIRLADY 240Z STREET-CUSTOM",
+    "number": "24367",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24370/index.html",
+    "scale": "1:24",
+    "name": "PORSCHE 911 GT3 RS (992)",
+    "number": "24370",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24373/index.html",
+    "scale": "1:24",
+    "name": "Honda PRELUDE (BF1)",
+    "number": "24373",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24375/index.html",
+    "scale": "1:24",
+    "name": "MAZDA SAVANNA RX-7",
+    "number": "24375",
+    "manufacturer": "Tamiya"
+  },
+  {
+    "source": "https://www.tamiya.com/english/products/24379/index.html",
+    "scale": "1:24",
+    "name": "BMW 320i RACING",
+    "number": "24379",
+    "manufacturer": "Tamiya"
   },
   {
     "name": "KPGC10 Skyline HT 2000GT-R 1971 White",

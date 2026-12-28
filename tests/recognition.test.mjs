@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { suggestKit, validJan } from "../lib/recognition.ts";
+import { findCandidates, suggestKit, validJan } from "../lib/recognition.ts";
 
 const refs=JSON.parse(readFileSync(new URL("../lib/scan-manufacturer-data.json",import.meta.url),"utf8"));
 test("manufacturer data contains valid barcodes and only supported scales",()=>{
@@ -14,7 +14,7 @@ test("manufacturer data contains valid barcodes and only supported scales",()=>{
 });
 test("manufacturer and article number identify a kit",()=>{
   const s=suggestKit("TAMIYA\nItem No: 24324\n1/24",refs);
-  assert.equal(s.matchName,"Subaru BRZ");assert.equal(s.scale,"1:24");
+  assert.equal(s.matchName.toLowerCase(),"subaru brz");assert.equal(s.scale,"1:24");
 });
 test("barcode identifies a kit even without text",()=>{
   const s=suggestKit("",refs,"4905083069929");
@@ -31,4 +31,13 @@ test("ambiguous numbers do not select an arbitrary kit",()=>{
 test("a conflicting manufacturer does not match an article number",()=>{
   assert.equal(suggestKit("Revell 24324",refs).matchName,"");
   assert.equal(validJan("4905083069920"),false);
+});
+test("partial article numbers and OCR mistakes produce reviewable candidates",()=>{
+  assert.ok(findCandidates("TAMIYA 2432",refs).some(r=>r.kit.number==="24324"));
+  assert.equal(findCandidates("TAMIYA 243Z4",refs)[0]?.kit.manufacturer,"Tamiya");
+  assert.ok(findCandidates("TAMIYA 243O0",refs).length);
+});
+test("a partial model name can find a candidate without a full number",()=>{
+  assert.ok(findCandidates("TAMIYA SUBARU BRZ",refs).some(r=>r.kit.number==="24324"));
+  assert.ok(findCandidates("SUBARU",refs).some(r=>r.kit.number==="24324"));
 });
