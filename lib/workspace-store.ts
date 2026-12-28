@@ -1,12 +1,13 @@
 import { shelfGroups, isShelfGroup, type RecordItem, type Shelf } from "./workshop";
 import { type AtelierEntry, linkedCategory } from "./atelier";
+import type { ScanReference } from "./scan-reference";
 
 declare const __STATIC_WORKSHOP__: boolean;
 export const isStaticWorkshop = typeof __STATIC_WORKSHOP__ !== "undefined" && __STATIC_WORKSHOP__;
 export const assetUrl = (path:string) => isStaticWorkshop && path.startsWith("/")
   ? new URL("." + path, document.baseURI).href : path;
 
-export type Workspace = { format: 1; records: RecordItem[]; entries: AtelierEntry[] };
+export type Workspace = { format: 1; records: RecordItem[]; entries: AtelierEntry[]; scanReferences?: ScanReference[] };
 const initial = ():Workspace => ({format:1,records:shelfGroups.flatMap(g=>[
   {kind:"shelf" as const,id:g.id,name:g.name,version:1},
   {kind:"shelf" as const,id:g.id+"-fach-1",name:"Fach 1",parentId:g.id,version:1}
@@ -53,6 +54,10 @@ export function validWorkspace(value:unknown):value is Workspace {
   const w=value as Workspace;
   if(w.format!==1 || !Array.isArray(w.records) || !Array.isArray(w.entries) ||
     w.records.length>10000 || w.entries.length>20000) return false;
+  if(w.scanReferences !== undefined && (!Array.isArray(w.scanReferences) || w.scanReferences.length>20000 ||
+    !w.scanReferences.every(r=>r && typeof r.id==="string" && typeof r.name==="string" &&
+      typeof r.manufacturer==="string" && typeof r.number==="string" && typeof r.scale==="string" &&
+      (r.jan===undefined || typeof r.jan==="string")))) return false;
   const ids=new Set<string>();
   return [...w.records,...w.entries].every(r=>{
     if(!r || typeof r.id!=="string" || !r.id || ids.has(r.id) || typeof r.name!=="string" ||
@@ -62,7 +67,7 @@ export function validWorkspace(value:unknown):value is Workspace {
 }
 export async function replaceWorkspace(w:Workspace) {
   if(!validWorkspace(w)) throw new Error("Die Sicherungsdatei hat ein ungültiges Format.");
-  await updateWorkspace(current=>{current.records=w.records;current.entries=w.entries;});
+  await updateWorkspace(current=>{current.records=w.records;current.entries=w.entries;current.scanReferences=w.scanReferences || [];});
   window.dispatchEvent(new Event("workshop-updated"));
 }
 const json=(body:unknown,status=200)=>Response.json(body,{status});

@@ -12,6 +12,7 @@ export type Kit = {
   scale: string; status: Status; shelfId: string; progress: number; notes: string;
   image: string; price: string; example?: boolean; version: number;
   numberLabel?: string; catalogSeries?: string; catalogSource?: string;
+  jan?: string;
   referenceImages?: string[];
   accessories?: Accessory[];
   steps?: BuildStep[];

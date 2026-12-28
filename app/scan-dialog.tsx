@@ -1,23 +1,32 @@
 "use client";
 import { assetUrl } from "@/lib/workspace-store";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Check, ImagePlus, LoaderCircle, ScanLine, X } from "lucide-react";
+import { Camera, Check, Database, ImagePlus, LoaderCircle, ScanLine, X } from "lucide-react";
 import type { Worker } from "tesseract.js";
 import type { Kit } from "@/lib/workshop";
 import { suggestKit } from "@/lib/recognition";
-import { catalog } from "@/lib/catalog";
+import { scanReferences, type ScanReference } from "@/lib/scan-reference";
+import { manufacturerReferences } from "@/lib/scan-manufacturer";
+import ScanReferenceManager from "@/app/scan-reference-manager";
 
 export type KitDraft = Omit<Kit,"id"|"version">;
 type Props = { kits: Kit[]; onClose: () => void; onDraft: (draft: KitDraft) => void };
 
 async function prepare(file: File) {
   const bitmap = await createImageBitmap(file);
-  const ratio = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+  const ratio = Math.min(1.5, 2600 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * ratio); canvas.height = Math.round(bitmap.height * ratio);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Bildverarbeitung nicht verfügbar.");
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  type Detector = { detect:(image:ImageBitmap)=>Promise<{rawValue:string}[]> };
+  const DetectorClass=(window as unknown as {BarcodeDetector?:new()=>Detector}).BarcodeDetector;
+  let barcode="";
+  if(DetectorClass) {
+    try { barcode=(await new DetectorClass().detect(bitmap)).map(x=>x.rawValue).find(x=>/^\d{12,13}$/.test(x)) || ""; } catch { /* Optional browser support. */ }
+  }
+  bitmap.close();
   const scan = canvas.toDataURL("image/jpeg", .92);
   const preview = document.createElement("canvas");
   const small = Math.min(1, 1000 / Math.max(canvas.width, canvas.height));
@@ -26,7 +35,21 @@ async function prepare(file: File) {
   let image = preview.toDataURL("image/jpeg",.8);
   if (image.length > 640000) image = preview.toDataURL("image/jpeg",.55);
   if (image.length > 640000) throw new Error("Das Foto ist zu groß.");
-  return { scan, image };
+  // Stretch the luminance range to make light and dark box lettering easier to read.
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height), data=pixels.data;
+  const hist=new Uint32Array(256);
+  for(let i=0;i<data.length;i+=4) hist[Math.round(.299*data[i]+.587*data[i+1]+.114*data[i+2])]++;
+  const count=canvas.width*canvas.height, cutoff=count*.02;
+  let low=0, high=255, sum=0;
+  while(low<255 && sum+hist[low]<cutoff) sum+=hist[low++];
+  sum=0;while(high>low && sum+hist[high]<cutoff) sum+=hist[high--];
+  if(high-low<32) {low=0;high=255;}
+  for(let i=0;i<data.length;i+=4) {
+    const gray=Math.max(0,Math.min(255,Math.round((.299*data[i]+.587*data[i+1]+.114*data[i+2]-low)*255/(high-low))));
+    data[i]=data[i+1]=data[i+2]=gray;
+  }
+  ctx.putImageData(pixels,0,0);
+  return { scan, image, contrast:canvas.toDataURL("image/png"), barcode };
 }
 
 export default function ScanDialog({ kits, onClose, onDraft }: Props) {
@@ -36,6 +59,10 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
   const [showText, setShowText] = useState(false);
+  const [references,setReferences]=useState<ScanReference[]>([]);
+  const [manage,setManage]=useState(false);
+  const [barcode,setBarcode]=useState("");
+  useEffect(()=>{void scanReferences().then(setReferences).catch(()=>setError("Scan-Datenbank konnte nicht geladen werden."));},[manage]);
   const worker = useRef<Worker | null>(null);
   const cancelled = useRef(false);
   const choose = useRef<HTMLInputElement>(null);
@@ -55,7 +82,7 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
   }, [onClose]);
   async function read(file?: File) {
     if (!file) return;
-    setError(""); setText(""); setProgress(0); setPhase("reading");
+    setError(""); setText(""); setBarcode(""); setProgress(0); setPhase("reading");
     let local: Worker | null = null;
     let preparedImage = "";
     try {
@@ -63,6 +90,7 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
       if (cancelled.current) return;
       preparedImage = prepared.image;
       setImage(prepared.image);
+      setBarcode(prepared.barcode);
       const { createWorker } = await import("tesseract.js");
       local = await createWorker("deu+eng", 1, {
         workerPath: assetUrl("/ocr/worker.min.js"),
@@ -75,10 +103,24 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
       });
       if (cancelled.current) { await local.terminate(); return; }
       worker.current = local;
-      const result = await local.recognize(prepared.scan);
+      const { PSM } = await import("tesseract.js");
+      await local.setParameters({tessedit_pageseg_mode:PSM.SPARSE_TEXT});
+      const result = await local.recognize(prepared.contrast);
       if (cancelled.current) return;
-      setText(result.data.text);
-      if (!result.data.text.trim()) setError("Kein Text erkannt. Du kannst die Angaben trotzdem manuell ergänzen.");
+      let recognized=result.data.text;
+      if(result.data.confidence<75 || !suggestKit(recognized,[...references,...manufacturerReferences,...kits],prepared.barcode).matchName) {
+        try {
+          await local.setParameters({tessedit_pageseg_mode:PSM.AUTO});
+          const second=await local.recognize(prepared.scan);
+          if(cancelled.current) return;
+          if(second.data.confidence>result.data.confidence) recognized=second.data.text;
+          // Keep identifiers detected in either pass for matching.
+          const other=recognized===result.data.text ? second.data.text : result.data.text;
+          recognized=recognized+"\n"+other;
+        } catch { if(cancelled.current) return; }
+      }
+      setText(recognized);
+      if (!recognized.trim()) setError("Kein Text erkannt. Du kannst die Angaben trotzdem manuell ergänzen.");
       setPhase("review");
     } catch {
       if (!cancelled.current) {
@@ -89,10 +131,10 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
       if (local) { await local.terminate().catch(() => {}); if (worker.current === local) worker.current = null; }
     }
   }
-  const suggestion = suggestKit(text, [...kits, ...catalog]);
+  const suggestion = suggestKit(text, [...references,...manufacturerReferences,...kits],barcode);
   function draft() {
     onDraft({ kind: "kit", name: suggestion.name, manufacturer: suggestion.manufacturer,
-      number: suggestion.number, scale: suggestion.scale || "", status: "Ungebaut",
+      number: suggestion.number, numberLabel:suggestion.numberLabel, jan:suggestion.jan, scale: suggestion.scale || "", status: "Ungebaut",
       shelfId: "", progress: 0, notes: "", image, price: "" });
   }
   return <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -102,6 +144,7 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
       <p className="scan-description">Fotografiere die gut lesbare Vorderseite oder Stirnseite eines Kartons. Hersteller, Modell, Artikelnummer und Maßstab werden als Vorschläge erkannt.</p>
       <input ref={choose} className="hidden-input" type="file" accept="image/*" onChange={e => { void read(e.target.files?.[0]); e.target.value = ""; }}/>
       <input ref={camera} className="hidden-input" type="file" accept="image/*" capture="environment" onChange={e => { void read(e.target.files?.[0]); e.target.value = ""; }}/>
+      {manage ? <ScanReferenceManager onClose={()=>setManage(false)}/> : <>
       {phase === "choose" && <div className="scan-drop"><ScanLine size={38} strokeWidth={1.4}/><strong>Foto auswählen</strong><span>Ein Karton pro Scan liefert die besten Ergebnisse.</span></div>}
       {image && phase !== "choose" && <div className="scan-photo"><img src={image} alt="Ausgewählter Bausatzkarton"/></div>}
       {phase === "reading" && <div className="scan-progress" role="status"><LoaderCircle className="spin" size={18}/><span>Beschriftung wird gelesen{progress ? " · " + progress + "%" : " …"}</span><div className="track"><i style={{width:progress + "%"}}/></div></div>}
@@ -111,9 +154,11 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
           <div><span>Hersteller</span><b>{suggestion.manufacturer || "Offen"}</b></div>
           <div><span>Artikelnummer</span><b>{suggestion.number || "Offen"}</b></div>
           <div><span>Maßstab</span><b>{suggestion.scale || "Offen"}</b></div>
+          {suggestion.jan && <div><span>Barcode / JAN</span><b>{suggestion.jan}</b></div>}
+          {suggestion.matchName && <small>Abgleich mit deiner privaten Scan-Datenbank oder Sammlung</small>}
         </div>
         <button className="text-btn" onClick={() => setShowText(v => !v)}>{showText ? "Erkannten Text ausblenden" : "Erkannten Text ansehen"}</button>
-        {showText && <pre className="ocr-text">{text || "Kein Text erkannt."}</pre>}
+        {showText && <label>Erkannten Text bei Bedarf korrigieren<textarea className="ocr-text" rows={7} value={text} onChange={e=>setText(e.target.value)}/></label>}
         <p className="scan-hint">Bitte prüfe die Angaben im nächsten Schritt. Du kannst sie vor dem Speichern ändern.</p>
       </>}
       {error && <p className="error" role="alert">{error}</p>}
@@ -122,8 +167,10 @@ export default function ScanDialog({ kits, onClose, onDraft }: Props) {
           <button className="secondary-btn" onClick={() => choose.current?.click()}><ImagePlus size={17}/>Foto wählen</button></>}
         {phase === "review" && <button className="primary-btn" onClick={draft}><Check size={17}/>Angaben prüfen</button>}
         {phase === "reading" && <button className="secondary-btn" onClick={onClose}>Abbrechen</button>}
+        {phase === "choose" && <button className="secondary-btn" onClick={()=>setManage(true)}><Database size={17}/>Scan-Datenbank ({references.length})</button>}
       </div>
-      <p className="scan-hint">Die Texterkennung läuft im Browser. Das Foto wird erst beim Speichern in deiner Sammlung abgelegt.</p>
+      <p className="scan-hint">Die Texterkennung läuft im Browser. Fotografiere möglichst scharf, gerade und ohne Spiegelungen. Das Foto wird erst beim Speichern abgelegt.</p>
+      </>}
     </div>
   </div>;
 }

@@ -23,6 +23,7 @@ export function CatalogBrowser({ onSelect, compact = false }: { onSelect: (item:
       (scale === "Alle" || c.scale === scale) &&
       terms.every(term => normalize([c.name,c.manufacturer,c.number,c.scale,c.series].join(" ")).includes(term)));
   },[maker,query,scale]);
+  if(!catalog.length) return <div className="empty"><BookOpen size={22}/>Der Bausatzkatalog ist leer. Neue Bausätze kannst du scannen oder manuell erfassen.</div>;
   return <div className={"catalog-browser " + (compact ? "compact" : "")}>
     <div className="catalog-tools">
       <div className="search"><Search size={18}/><input aria-label="Katalog durchsuchen" placeholder="Modell, Artikelnummer oder Serie suchen" value={query} onChange={e=>{setQuery(e.target.value);setLimit(24);}}/></div>

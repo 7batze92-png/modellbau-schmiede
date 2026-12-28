@@ -9,6 +9,19 @@ https://7batze92-png.github.io/modellbau-schmiede/
 
 Auf dem iPhone in Safari „Teilen → Zum Home-Bildschirm“ wählen. Auf Android in Chrome „Zum Startbildschirm hinzufügen“ wählen. Die App speichert Daten im jeweiligen Browserprofil und kann nach dem ersten Laden offline verwendet werden. Die Texterkennung lädt ihre Sprachdateien beim ersten Scan herunter.
 
+## Bausatz-Scans
+
+Der Bausatzkatalog ist leer. Die Scan-Erkennung verwendet getrennte Herstellerreferenzen von
+[Tamiya](https://tamiya.com/english/products/list.html?genre_item=e_101050),
+[Revell](https://catalog.revell.de/wp-content/uploads/1675/00/gesamtkatalog_de.pdf#page=66),
+[Fujimi](https://www.fujimimokei.com/img/catalog.pdf) und
+[Aoshima](https://www.aoshima-bk.co.jp/en/product/4905083069929/).
+Die einzelnen Quellen sind in `lib/scan-manufacturer-data.json` hinterlegt.
+
+Im Scan-Dialog lassen sich private Referenzen hinzufügen, bearbeiten und löschen. Nach einem Scan können geprüfte Angaben beim Speichern in die private Scan-Datenbank übernommen werden. Auch die eigene Sammlung wird zur Erkennung herangezogen. Private Referenzen sind Bestandteil der Sicherung und des verschlüsselten Geräteabgleichs.
+
+Die Erkennung nutzt zwei OCR-Durchläufe bei Bedarf, prüft JAN-Prüfziffern und berücksichtigt den Hersteller bei Artikelnummern. Mehrdeutige Treffer bleiben zur Prüfung offen. Ein scharfes Foto ohne Spiegelungen verbessert die Ergebnisse.
+
 ## Vorhandene Werkstatt übernehmen
 
 1. In der bisherigen [Modellbau Schmiede](https://model-workshop-atelier.turfyquail6.chatgpt.site/) oben auf „Sicherung & Geräte“ klicken.
