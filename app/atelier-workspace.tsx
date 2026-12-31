@@ -7,6 +7,8 @@ import { resizeImage } from "@/lib/image-resize";
 import { euroCents, formatEuro, kitCosts } from "@/lib/planning";
 import { paintCatalog } from "@/lib/paint-catalog";
 import { workshopFetch, assetUrl, isStaticWorkshop } from "@/lib/workspace-store";
+import VehicleDesigner from "@/app/vehicle-designer";
+import { VehiclePreview } from "@/app/vehicle-preview";
 
 type Draft = Omit<AtelierEntry,"id"|"version">;
 type KitDraft = Omit<Kit,"id"|"version">;
@@ -169,6 +171,7 @@ function EntryEditor({category,entry,kits,paints,onClose,onSaved,onRemoved}:{
 export default function AtelierWorkspace({section,kits,onOpenKit,onCreateKit,onUpdateKit}:WorkspaceProps) {
   const [entries,setEntries]=useState<AtelierEntry[]>([]);
   const [editing,setEditing]=useState<AtelierEntry|"new"|null>(null);
+  const [designEditing,setDesignEditing]=useState<AtelierEntry|"new"|null>(null);
   const [loading,setLoading]=useState(section!=="print");
   const [error,setError]=useState("");
   const [query,setQuery]=useState("");
@@ -176,7 +179,7 @@ export default function AtelierWorkspace({section,kits,onOpenKit,onCreateKit,onU
   useEffect(()=>{
     if(section==="print") return;
     let active=true;
-    const load=()=>{void entryRequest("GET",undefined,"?category="+section).then(r=>{if(active){setEntries(r.entries || []);setError("");}})
+    const load=()=>{void entryRequest("GET",undefined,section==="paintPlan" ? "" : "?category="+section).then(r=>{if(active){setEntries(r.entries || []);setError("");}})
       .catch(e=>{if(active) setError(e.message);}).finally(()=>{if(active) setLoading(false);});};
     load();
     if(isStaticWorkshop) window.addEventListener("workshop-updated",load);
@@ -210,13 +213,18 @@ export default function AtelierWorkspace({section,kits,onOpenKit,onCreateKit,onU
   return <>
     <div className="page-head"><div><div className="eyebrow muted-eyebrow">WERKSTATT</div><h1>{info.title}</h1><p>{info.description}</p></div>
       <button className="primary-btn" onClick={()=>setEditing("new")}><Plus size={18}/>{info.singular} hinzufügen</button></div>
+    {section==="paintPlan" && <section className="vehicle-intro">
+      <div><h2>Fahrzeug-Lackierungsplaner</h2><p>Gestalte einzelne Flächen einer Fahrzeugvorlage oder eines eigenen Fotos mit deinen Farben.</p></div>
+      <button className="primary-btn" onClick={()=>setDesignEditing("new")}><Paintbrush size={18}/>Fahrzeug gestalten</button>
+    </section>}
     <div className="toolbar"><div className="search"><Search size={18}/><input aria-label="Einträge suchen" placeholder="Einträge suchen" value={query} onChange={e=>setQuery(e.target.value)}/></div></div>
     {error && <p className="error" role="alert">{error}</p>}
     {loading ? <div className="empty">Einträge werden geladen …</div> : visible.length ? <div className="atelier-grid">
       {visible.map(e=>{
         const kit=kitMap.get(e.kitId || ""), paint=paints.find(p=>p.id===e.paintId);
         return <article className="atelier-card" key={e.id}>
-          {e.category==="conversion" && (e.beforeImage || e.afterImage) ? <div className="atelier-image-pair">
+          {e.vehicleDesign ? <div className="vehicle-card-preview"><VehiclePreview design={e.vehicleDesign}/></div> :
+          e.category==="conversion" && (e.beforeImage || e.afterImage) ? <div className="atelier-image-pair">
             {[["Vorher",e.beforeImage],["Nachher",e.afterImage]].map(([label,src])=><div key={label} className="atelier-pair-cell">
               {src ? <img src={src} alt={label}/> : <span>Bild offen</span>}<small>{label}</small></div>)}</div>
             : e.image ? <img className="atelier-card-image" src={assetUrl(e.image)} alt=""/> : null}
@@ -234,6 +242,7 @@ export default function AtelierWorkspace({section,kits,onOpenKit,onCreateKit,onU
             {e.cost && euroCents(e.cost)!==null && <p>{formatEuro(euroCents(e.cost)!)}</p>}
             {e.notes && <p className="atelier-notes">{e.notes}</p>}
             <div className="atelier-card-actions">
+              {e.vehicleDesign && <button className="outline-btn" onClick={()=>setDesignEditing(e)}><Paintbrush size={15}/>Design bearbeiten</button>}
               <button className="outline-btn" onClick={()=>setEditing(e)}>Bearbeiten <ChevronRight size={15}/></button>
               {kit && <button className="text-btn" onClick={()=>onOpenKit(kit)}>Bausatz öffnen</button>}
               {e.url && <a className="text-btn" href={e.url} target="_blank" rel="noopener noreferrer">{e.category==="wish" ? "Angebot öffnen" : "Quelle öffnen"}</a>}
@@ -249,6 +258,9 @@ export default function AtelierWorkspace({section,kits,onOpenKit,onCreateKit,onU
       kits={kits} paints={paints} onClose={()=>setEditing(null)}
       onSaved={e=>setEntries(prev=>[e,...prev.filter(p=>p.id!==e.id)])}
       onRemoved={id=>setEntries(prev=>prev.filter(e=>e.id!==id))}/>}
+    {designEditing && <VehicleDesigner key={designEditing==="new" ? "new" : designEditing.id}
+      entry={designEditing==="new" ? undefined : designEditing} kits={kits} paints={paints}
+      onClose={()=>setDesignEditing(null)} onSaved={e=>setEntries(prev=>[e,...prev.filter(p=>p.id!==e.id)])}/>}
   </>;
 }
 

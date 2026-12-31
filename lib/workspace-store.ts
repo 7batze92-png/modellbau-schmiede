@@ -99,7 +99,8 @@ export async function workshopFetch(input:string, init?:RequestInit):Promise<Res
         if(i<0) return json({error:"Eintrag wurde inzwischen geändert. Bitte neu laden."},409);
         if(id && isShelfGroup(id)) return json({error:"Regalgruppe kann nicht gelöscht werden."},400);
         if(!entries && list[i].kind==="shelf" && w.records.some(r=>r.kind==="kit" && r.shelfId===id)) return json({error:"Dieser Regalplatz enthält noch Bausätze."},409);
-        if(entries && w.entries.some(e=>e.category==="paintPlan" && e.paintId===id)) return json({error:"Diese Farbe wird im Lackierplan verwendet."},409);
+        if(entries && w.entries.some(e=>e.category==="paintPlan" && (e.paintId===id || e.vehicleDesign?.regions.some(r=>r.paintId===id))))
+          return json({error:"Diese Farbe wird im Lackierplan verwendet."},409);
         list.splice(i,1);return json({ok:true});
       }
       if(method!=="POST" && method!=="PUT") return json({error:"Unbekannte Aktion."},405);
