@@ -16,19 +16,11 @@ export const entryInfo: Record<EntryCategory,{title:string; singular:string; des
   conversion:{title:"Umbauplanung",singular:"Umbau",description:"Dokumentiere Umbauten mit Vorher- und Nachher-Bildern."},
   diary:{title:"Bautagebuch",singular:"Tagebucheintrag",description:"Halte deinen Baufortschritt mit Datum und Fotos fest."}
 };
-export type DesignPoint = {x:number;y:number};
-export type DesignRegion = {
-  id:string; name:string; color:string; paintId?:string; paintLabel?:string; points?:DesignPoint[]; holes?:DesignPoint[][]; active?:boolean;
-};
-export type VehicleDesign = {
-  background:"template"|"photo"; photo?:string; source?:string; viewLabel?:string; regions:DesignRegion[]; opacity?:number;
-  viewport?:{x:number;y:number;width:number;height:number};
-};
 export type AtelierEntry = {
   id:string; kind:"entry"; category:EntryCategory; version:number; name:string;
   kitId?:string; maker?:string; series?:string; code?:string; color?:string; finish?:string; quantity?:number;
   location?:string; status?:string; cost?:string; url?:string; notes?:string; date?:string;
   paintId?:string; surface?:string; method?:string; scale?:string;
-  image?:string; beforeImage?:string; afterImage?:string; vehicleDesign?:VehicleDesign;
+  image?:string; beforeImage?:string; afterImage?:string;
 };
 export const linkedCategory = (c:EntryCategory) => ["paintPlan","conversion","diary"].includes(c);

@@ -436,34 +436,3 @@ select option { background: var(--panel); color: var(--text); }
 .settings-content h3 { margin:4px 0; display:flex; align-items:center; gap:8px; }
 .settings-content form, .conflict-actions { display:flex; flex-direction:column; gap:12px; }
 .settings-content hr { width:100%; border:0; border-top:1px solid var(--line); }
-
-.vehicle-intro { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px; margin:0 0 18px; border:1px solid #345b7a; border-radius:14px; background:linear-gradient(120deg,#1b344c,#172536); }
-.vehicle-intro h2, .vehicle-palette h3 { margin:0 0 5px; }
-.vehicle-intro p { margin:0; color:var(--muted); line-height:1.5; }
-.vehicle-dialog { width:min(100%,850px); }
-.vehicle-stage, .vehicle-card-preview { overflow:hidden; border:1px solid #34495e; border-radius:12px; background:#192737; }
-.vehicle-preview { display:block; width:100%; height:auto; }
-.vehicle-preview.drawing { cursor:crosshair; touch-action:manipulation; }
-.vehicle-preview [role=button]:focus-visible { outline:3px solid white; }
-.vehicle-tools, .vehicle-warning { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
-.vehicle-warning { padding:12px; border:1px solid #7d6136; border-radius:9px; background:#33291c; }
-.vehicle-warning p { flex-basis:100%; margin:0; }
-.vehicle-palette { display:grid; gap:12px; padding:14px; border:1px solid var(--line); border-radius:10px; background:#142030; }
-.vehicle-palette h3 { display:flex; align-items:center; gap:8px; }
-.vehicle-palette input[type=color] { padding:4px !important; height:42px; }
-.vehicle-card-preview { border:0; border-radius:0; }
-@media (max-width:640px) {
-  .vehicle-intro { align-items:flex-start; flex-direction:column; padding:15px; }
-  .vehicle-dialog .form-grid { grid-template-columns:1fr; }
-  .vehicle-tools .secondary-btn, .vehicle-tools .primary-btn { min-height:40px; }
-}
-.vehicle-stage { position:sticky; top:0; z-index:2; }
-.vehicle-stage .vehicle-preview { max-height:min(34vh,280px); }
-
-.vehicle-image-options { display:flex; flex-wrap:wrap; gap:8px; }
-.vehicle-image-options .outline-btn { flex-direction:column; padding:7px; height:auto; }
-.vehicle-image-options img { width:100px; height:65px; object-fit:contain; border-radius:5px; background:#101a27; }
-.vehicle-stage { width:min(100%,680px); margin-inline:auto; }
-.vehicle-stage .vehicle-preview { max-height:none; }
-.vehicle-stage { width:100%; background:#162231; }
-.vehicle-stage .vehicle-preview { max-width:680px; margin-inline:auto; }
