@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Plus, Search, X } from "lucide-react";
 import { kitManufacturers, officialSearch, searchKits, searchLink, type SearchKit } from "@/lib/kit-search";
 import { readKitReferences, type KitDetails } from "@/lib/kit-reference";
@@ -15,12 +15,13 @@ export function searchDetails(result:SearchKit) {
     catalogSeries:result.series || "",catalogSource:result.source || ""};
 }
 export function KitSearch({kits,onSelect,onManual,initialMaker="Tamiya",initialNumber=""}:Props) {
-  const [maker,setMaker]=useState(initialMaker || "Tamiya");
+  const knownMaker=kitManufacturers.find(m=>m.toLowerCase()===initialMaker.trim().toLowerCase());
+  const [maker,setMaker]=useState(knownMaker || initialMaker || "Tamiya");
+  const [makerChoice,setMakerChoice]=useState(knownMaker || (initialMaker ? "other" : "Tamiya"));
   const [number,setNumber]=useState(initialNumber);
   const [submitted,setSubmitted]=useState(initialNumber ? {maker:initialMaker || "Tamiya",number:initialNumber} : null);
   const [privateRefs,setPrivateRefs]=useState<KitDetails[]>([]);
   const [error,setError]=useState("");
-  const listId=useId();
   useEffect(()=>{void readKitReferences().then(setPrivateRefs).catch(()=>setError("Private Referenzen konnten nicht geladen werden."));},[]);
   const items=useMemo<SearchKit[]>(()=>[
     ...privateRefs,...manufacturerData as SearchKit[],
@@ -34,8 +35,13 @@ export function KitSearch({kits,onSelect,onManual,initialMaker="Tamiya",initialN
   return <section className="settings-content kit-search">
     <p>Hersteller und Artikel-, Bausatz- oder Seriennummer eingeben. Auch Teilnummern und JAN-Barcodes sind möglich.</p>
     <form onSubmit={submit}>
-      <label>Hersteller<input required list={listId} value={maker} onChange={e=>{setMaker(e.target.value);setSubmitted(null);}} placeholder="Hersteller wählen oder eingeben"/>
-        <datalist id={listId}>{kitManufacturers.map(m=><option key={m} value={m}/>)}</datalist></label>
+      <label>Hersteller<select value={makerChoice} onChange={e=>{
+        const choice=e.target.value;setMakerChoice(choice);setMaker(choice==="other" ? "" : choice);setSubmitted(null);
+      }}>
+        {kitManufacturers.map(m=><option key={m} value={m}>{m}</option>)}
+        <option value="other">Anderer Hersteller</option>
+      </select></label>
+      {makerChoice==="other" && <label>Herstellername<input required value={maker} onChange={e=>{setMaker(e.target.value);setSubmitted(null);}} placeholder="Hersteller eingeben"/></label>}
       <label>Artikel- / Bausatznummer<input required maxLength={60} value={number} onChange={e=>{setNumber(e.target.value);setSubmitted(null);}} placeholder="z. B. 24324 oder 07688"/></label>
       <button className="primary-btn"><Search size={17}/>Suchen</button>
     </form>
