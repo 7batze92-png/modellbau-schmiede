@@ -17,6 +17,12 @@ Die mitgelieferten Referenzen für Tamiya, Revell, Fujimi und Aoshima stehen mit
 
 Die Foto-Texterkennung wurde entfernt. Fotos für Bausätze und geplante Projekte bleiben verfügbar. Frühere private Scan-Referenzen bleiben für die Nummernsuche, Sicherungen und den verschlüsselten Geräteabgleich erhalten.
 
+## Fahrzeug-Lackierungsplaner
+
+Unter „Lackierplan → Fahrzeug gestalten“ wird nach Auswahl des Bausatzes eine zugeordnete Herstelleransicht geladen, sofern eine eindeutige Referenz vorliegt. Die Bildadressen und Quellen stehen in `lib/vehicle-views.json`. Artikelnummer, Hersteller und gegebenenfalls JAN und Maßstab dienen zur Zuordnung. Bei mehrdeutigen oder fehlenden Treffern lässt sich ein eigenes Fahrzeugfoto oder ein gespeichertes Bausatzbild verwenden.
+
+Für einige Ansichten gibt es angenäherte, bearbeitbare Flächenvorschläge in `lib/vehicle-outlines.ts`. Weitere Flächen lassen sich einzeichnen. Beim Erstellen einer neuen Variante werden vorhandene Flächen desselben Bausatzes wiederverwendet. Herstellerbilder werden beim Öffnen vom jeweiligen Anbieter geladen und benötigen gegebenenfalls Internet.
+
 ## Vorhandene Werkstatt übernehmen
 
 1. In der bisherigen [Modellbau Schmiede](https://model-workshop-atelier.turfyquail6.chatgpt.site/) oben auf „Sicherung & Geräte“ klicken.

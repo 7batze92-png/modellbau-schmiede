@@ -26,33 +26,46 @@ const templateRegions:DesignRegion[]=[
 ];
 export const newVehicleDesign=():VehicleDesign=>({background:"template",regions:templateRegions.map(r=>({...r}))});
 const validColor=(s:string)=>/^#[0-9a-f]{6}$/i.test(s);
-export function VehiclePreview({design,selected,onSelect,onPoint,points=[]}:{
-  design:VehicleDesign;selected?:string;onSelect?:(id:string)=>void;onPoint?:(p:DesignPoint)=>void;points?:DesignPoint[];
+export function VehiclePreview({design,selected,onSelect,onPoint,points=[],onImageError}:{
+  design:VehicleDesign;selected?:string;onSelect?:(id:string)=>void;onPoint?:(p:DesignPoint)=>void;points?:DesignPoint[];onImageError?:()=>void;
 }) {
   const titleId=useId();
+  const clipPrefix=titleId.replace(/[^a-zA-Z0-9_-]/g,"");
+  const box=design.viewport || {x:0,y:0,width:800,height:360};
+  const pathFor=(p:DesignPoint[])=>p.length ? "M"+p.map(v=>v.x+" "+v.y).join(" L")+" Z" : "";
   function point(e:React.PointerEvent<SVGSVGElement>) {
     if(!onPoint) return;
     const svg=e.currentTarget, matrix=svg.getScreenCTM();
     if(!matrix) return;
     const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
     const v=p.matrixTransform(matrix.inverse());
-    onPoint({x:Math.round(Math.max(0,Math.min(800,v.x))*10)/10,y:Math.round(Math.max(0,Math.min(360,v.y))*10)/10});
+    onPoint({x:Math.round(Math.max(box.x,Math.min(box.x+box.width,v.x))*10)/10,
+      y:Math.round(Math.max(box.y,Math.min(box.y+box.height,v.y))*10)/10});
   }
   const interaction=(id:string)=>onSelect ? {
     role:"button",tabIndex:0,"aria-label":design.regions.find(r=>r.id===id)?.name || id,
     onClick:(e:React.MouseEvent)=>{e.stopPropagation();onSelect(id);},
     onKeyDown:(e:React.KeyboardEvent)=>{if(e.key==="Enter" || e.key===" "){e.preventDefault();onSelect(id);}}
   } : {};
-  return <svg className={"vehicle-preview"+(onPoint?" drawing":"")} viewBox="0 0 800 360" role={onSelect?"group":"img"}
+  return <svg className={"vehicle-preview"+(onPoint?" drawing":"")} viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`} role={onSelect?"group":"img"}
     aria-labelledby={titleId} onPointerDown={point}>
     <title id={titleId}>Fahrzeug Lackierungsansicht</title>
     <rect width="800" height="360" fill="#192737"/>
     {design.background==="photo" ? <>
-      {design.photo && <image href={design.photo} width="800" height="360" preserveAspectRatio="xMidYMid meet"/>}
-      {design.regions.filter(r=>r.points && r.points.length>=3).map(r=><polygon key={r.id}
-        points={r.points!.map(p=>p.x+","+p.y).join(" ")} fill={validColor(r.color)?r.color:"#808080"}
-        fillOpacity={design.opacity ?? .65} stroke={selected===r.id?"#ffffff":"#a8c9ec"} strokeWidth={selected===r.id?3:1.5}
-        {...(onPoint?{}:interaction(r.id))} style={{cursor:onSelect&&!onPoint?"pointer":undefined}}/>)}
+      {design.photo && <image href={design.photo} width="800" height="360" preserveAspectRatio="xMidYMid meet" onError={onImageError}/>}
+      {design.regions.filter(r=>r.points && r.points.length>=3).map((r,i)=>{
+        const outer=pathFor(r.points!),holes=(r.holes || []).map(pathFor).join(" ");
+        const clipId=clipPrefix+"-clip-"+i,active=r.active!==false;
+        return <g key={r.id}>
+          {!!holes && <defs><clipPath id={clipId}><path d={outer}/></clipPath></defs>}
+          <path d={outer+" "+holes} fillRule="evenodd" clipPath={holes?"url(#"+clipId+")":undefined}
+            fill={active && validColor(r.color)?r.color:"transparent"} fillOpacity={active ? design.opacity ?? .65 : 0}
+            stroke={selected===r.id?"#ffffff":active?"#a8c9ec":"transparent"} strokeWidth={selected===r.id?1.7:1}
+            pointerEvents="visiblePainted" {...(onPoint?{}:interaction(r.id))} style={{cursor:onSelect&&!onPoint?"pointer":undefined}}>
+            <title>{r.name}</title>
+          </path>
+        </g>;
+      })}
       {!!points.length && <><polyline points={points.map(p=>p.x+","+p.y).join(" ")} fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="6 4"/>
         {points.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="5" fill="#fff" stroke="#1976d2" strokeWidth="2"/>)}</>}
     </> : <>

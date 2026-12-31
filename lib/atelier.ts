@@ -18,10 +18,11 @@ export const entryInfo: Record<EntryCategory,{title:string; singular:string; des
 };
 export type DesignPoint = {x:number;y:number};
 export type DesignRegion = {
-  id:string; name:string; color:string; paintId?:string; paintLabel?:string; points?:DesignPoint[];
+  id:string; name:string; color:string; paintId?:string; paintLabel?:string; points?:DesignPoint[]; holes?:DesignPoint[][]; active?:boolean;
 };
 export type VehicleDesign = {
-  background:"template"|"photo"; photo?:string; regions:DesignRegion[]; opacity?:number;
+  background:"template"|"photo"; photo?:string; source?:string; viewLabel?:string; regions:DesignRegion[]; opacity?:number;
+  viewport?:{x:number;y:number;width:number;height:number};
 };
 export type AtelierEntry = {
   id:string; kind:"entry"; category:EntryCategory; version:number; name:string;

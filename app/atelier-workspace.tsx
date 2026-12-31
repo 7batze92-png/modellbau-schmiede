@@ -259,7 +259,7 @@ export default function AtelierWorkspace({section,kits,onOpenKit,onCreateKit,onU
       onSaved={e=>setEntries(prev=>[e,...prev.filter(p=>p.id!==e.id)])}
       onRemoved={id=>setEntries(prev=>prev.filter(e=>e.id!==id))}/>}
     {designEditing && <VehicleDesigner key={designEditing==="new" ? "new" : designEditing.id}
-      entry={designEditing==="new" ? undefined : designEditing} kits={kits} paints={paints}
+      entry={designEditing==="new" ? undefined : designEditing} kits={kits} paints={paints} savedDesigns={entries}
       onClose={()=>setDesignEditing(null)} onSaved={e=>setEntries(prev=>[e,...prev.filter(p=>p.id!==e.id)])}/>}
   </>;
 }

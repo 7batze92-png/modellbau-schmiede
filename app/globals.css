@@ -459,3 +459,11 @@ select option { background: var(--panel); color: var(--text); }
 }
 .vehicle-stage { position:sticky; top:0; z-index:2; }
 .vehicle-stage .vehicle-preview { max-height:min(34vh,280px); }
+
+.vehicle-image-options { display:flex; flex-wrap:wrap; gap:8px; }
+.vehicle-image-options .outline-btn { flex-direction:column; padding:7px; height:auto; }
+.vehicle-image-options img { width:100px; height:65px; object-fit:contain; border-radius:5px; background:#101a27; }
+.vehicle-stage { width:min(100%,680px); margin-inline:auto; }
+.vehicle-stage .vehicle-preview { max-height:none; }
+.vehicle-stage { width:100%; background:#162231; }
+.vehicle-stage .vehicle-preview { max-width:680px; margin-inline:auto; }
