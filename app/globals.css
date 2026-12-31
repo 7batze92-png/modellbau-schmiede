@@ -267,26 +267,10 @@ select option { background: var(--panel); color: var(--text); }
 .hero-art { inset: 0 0 0 55%; mask-image: none; background: radial-gradient(ellipse at 55% 52%,#124c8c 0%,#1c344f 43%,transparent 73%); display: grid; place-items: center; }
 .hero-art img { width: auto; height: 205px; max-width: 90%; object-fit: contain; mix-blend-mode: screen; }
 .hero-copy { width: 60%; }
-.hero-actions, .page-actions, .scan-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.hero-actions, .page-actions, .search-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .hero-actions .secondary-btn { background: #24354a; border-color: #42566f; }
-.scan-dialog { display: grid; gap: 13px; }
-.scan-dialog .dialog-head { margin-bottom: 0; }
-.scan-description, .scan-hint { color: var(--muted); line-height: 1.5; font-size: 15px; }
-.scan-hint { font-size: 13px; }
+.import-dialog { display: grid; gap: 13px; }
 .hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-.scan-drop { min-height: 150px; border: 1px dashed #465a72; background: #151f2c; border-radius: 12px; display: grid; place-items: center; align-content: center; gap: 8px; color: var(--muted); text-align: center; padding: 18px; }
-.scan-drop svg { color: #8db9ed; }
-.scan-drop strong { color: var(--text); }
-.scan-drop span { font-size: 13px; }
-.scan-photo { display: grid; place-items: center; background: #111a26; border-radius: 10px; overflow: hidden; }
-.scan-photo img { width: 100%; max-height: 180px; object-fit: contain; }
-.scan-suggestions { display: grid; gap: 8px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: #151e2a; }
-.scan-suggestions > div { display: flex; justify-content: space-between; gap: 14px; font-size: 14px; }
-.scan-suggestions span { color: var(--muted); }
-.scan-suggestions b { text-align: right; overflow-wrap: anywhere; }
-.scan-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
-.scan-progress .track { width: 100%; }
-.ocr-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 130px; overflow: auto; color: var(--muted); background: #111a26; padding: 10px; border-radius: 8px; margin: 0; }
 @media (max-width: 1150px) { .hero-copy { width: 64%; } .hero-art { left: 60%; } }
 @media (max-width: 620px) {
   .hero { display: block; min-height: 0; }

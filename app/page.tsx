@@ -3,13 +3,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen, Box, Boxes, Check, CheckCircle2, ChevronRight,
   CloudCheck, CloudOff, FolderOpen, ImagePlus, Layers3, ClipboardList, Euro, ShoppingCart, Palette, Paintbrush, Printer, Hammer, BookText, BarChart3, NotebookPen,
-  FileUp, LayoutDashboard, LoaderCircle, Menu, Pencil, Plus, ScanLine, Search, Settings2,
+  FileUp, LayoutDashboard, LoaderCircle, Menu, Pencil, Plus, Search, Settings2,
   Trash2, Wrench, X
 } from "lucide-react";
-import ScanDialog, { type KitDraft } from "@/app/scan-dialog";
 import ImportDialog from "@/app/import-dialog";
-import { CatalogBrowser, CatalogDialog } from "@/app/catalog-browser";
-import { applyCatalog, catalog, type CatalogItem } from "@/lib/catalog";
+import { KitSearch, KitSearchDialog, searchDetails } from "@/app/kit-search";
+import type { SearchKit } from "@/lib/kit-search";
 import { type Kit, type Shelf, type RecordItem, type Status, type Accessory, type BuildStep, statuses, shelfGroups, isShelfGroup, shelfLabel, accessoryTypes, accessoryStatuses, printStatuses } from "@/lib/workshop";
 import { euroCents, formatEuro, kitCosts, stepProgress } from "@/lib/planning";
 import { resizeImage } from "@/lib/image-resize";
@@ -17,17 +16,16 @@ import AtelierWorkspace, { CollectionStatistics } from "@/app/atelier-workspace"
 import { entryCategories, type EntryCategory } from "@/lib/atelier";
 import { assetUrl, isStaticWorkshop, workshopFetch } from "@/lib/workspace-store";
 import WorkspaceSettings, { useWorkspaceSync } from "@/app/workspace-settings";
-import { saveScanReference } from "@/lib/scan-reference";
-import { validJan } from "@/lib/recognition";
 
 type Page = "overview" | "kits" | "shelves" | "projects" | "catalog" | "shopping" | "costs" | "print" | "statistics" | EntryCategory;
 const isAtelierPage = (page:Page): page is EntryCategory|"print" => page === "print" || entryCategories.includes(page as EntryCategory);
-type Editor = { kind: "kit"; item?: Kit; draft?: KitDraft; scanned?:boolean } | { kind: "shelf"; item?: Shelf; parentId?: string; defaultName?: string };
+type KitDraft = Omit<Kit,"id"|"version">;
+type Editor = { kind: "kit"; item?: Kit; draft?: KitDraft } | { kind: "shelf"; item?: Shelf; parentId?: string; defaultName?: string };
 const kitScales = ["1:24", "1:12", "1:8"];
 const nav = [
   { id: "overview" as const, label: "Übersicht", icon: LayoutDashboard, group:"Sammlung" },
   { id: "kits" as const, label: "Meine Bausätze", icon: Boxes, group:"Sammlung" },
-  { id: "catalog" as const, label: "Bausatzkatalog", icon: BookOpen, group:"Sammlung" },
+  { id: "catalog" as const, label: "Bausatzsuche", icon: Search, group:"Sammlung" },
   { id: "shelves" as const, label: "Regale", icon: Layers3, group:"Sammlung" },
   { id: "projects" as const, label: "Bauprojekte", icon: Wrench, group:"Werkstatt" },
   { id: "paint" as const, label: "Farbdatenbank", icon: Palette, group:"Werkstatt" },
@@ -98,9 +96,9 @@ function KitCard({ kit, shelf, onClick, project }: { kit: Kit; shelf?: Shelf; on
     </div>
   </button>;
 }
-function EditorDialog({ editor, shelves, onClose, onSave, onDelete }: {
-  editor: Editor; shelves: Shelf[]; onClose: () => void;
-  onSave: (record: unknown, original?: RecordItem, learnScan?:boolean) => Promise<void>;
+function EditorDialog({ editor, shelves, kits, onClose, onSave, onDelete }: {
+  editor: Editor; shelves: Shelf[]; kits:Kit[]; onClose: () => void;
+  onSave: (record: unknown, original?: RecordItem) => Promise<void>;
   onDelete: (item: RecordItem) => Promise<void>;
 }) {
   const [kit, setKit] = useState<Omit<Kit,"id"|"version">>(editor.kind === "kit" && editor.item ? editor.item : editor.kind === "kit" && editor.draft ? editor.draft : blankKit());
@@ -110,7 +108,6 @@ function EditorDialog({ editor, shelves, onClose, onSave, onDelete }: {
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
-  const [learnScan,setLearnScan]=useState(editor.kind==="kit" && !!editor.scanned);
   const [previewReference, setPreviewReference] = useState<number | null>(null);
   const closeCatalog = useCallback(() => setCatalogOpen(false), []);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -147,14 +144,8 @@ function EditorDialog({ editor, shelves, onClose, onSave, onDelete }: {
     if (editor.kind === "kit" && (kit.accessories || []).some(a => a.cost && euroCents(a.cost) === null)) {
       setError("Bitte Zubehörkosten als Betrag in Euro eingeben, zum Beispiel 12,50."); return;
     }
-    if(editor.kind==="kit" && learnScan && (!kit.manufacturer.trim() || (!kit.number.trim() && !kit.jan?.trim()))) {
-      setError("Für die Scan-Datenbank bitte Hersteller und Artikelnummer oder JAN ergänzen oder die Option abwählen."); return;
-    }
-    if(editor.kind==="kit" && learnScan && kit.jan && !validJan(kit.jan.trim())) {
-      setError("Die JAN-Prüfziffer stimmt nicht. Bitte prüfen oder das JAN-Feld leeren."); return;
-    }
     setBusy(true);
-    try { await onSave(editor.kind === "kit" ? kit : { kind: "shelf", name: shelfName, parentId: shelfParent }, editor.item, editor.kind==="kit" && learnScan); }
+    try { await onSave(editor.kind === "kit" ? kit : { kind: "shelf", name: shelfName, parentId: shelfParent }, editor.item); }
     catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
   async function remove() {
@@ -163,7 +154,9 @@ function EditorDialog({ editor, shelves, onClose, onSave, onDelete }: {
     setBusy(true); setError("");
     try { await onDelete(editor.item); } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
-  if (catalogOpen) return <CatalogDialog onClose={closeCatalog} onSelect={item => { setKit(prev => applyCatalog(prev,item)); setCatalogOpen(false); }}/>;
+  if (catalogOpen) return <KitSearchDialog kits={kits} initialMaker={kit.manufacturer} initialNumber={kit.number} onClose={closeCatalog}
+    onSelect={item => { setKit(prev => ({...prev,...searchDetails(item)})); setCatalogOpen(false); }}
+    onManual={(maker,number)=>{setKit(prev=>({...prev,manufacturer:maker,number}));setCatalogOpen(false);}}/>;
   return <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabIndex={-1} ref={dialogRef}>
       <div className="dialog-head"><div><div className="eyebrow">WERKSTATT</div><h2 id="dialog-title">{editor.item ? "Eintrag bearbeiten" : editor.kind === "kit" ? "Bausatz hinzufügen" : "Regalplatz hinzufügen"}</h2></div>
@@ -176,7 +169,7 @@ function EditorDialog({ editor, shelves, onClose, onSave, onDelete }: {
           <label>Fachname<input required maxLength={150} value={shelfName} onChange={e => setShelfName(e.target.value)} placeholder="z. B. Fach 2"/></label>
         </> :
         <>
-          {!!catalog.length && <button type="button" className="catalog-inline" onClick={() => setCatalogOpen(true)}><BookOpen size={18}/>Aus Katalog wählen<ChevronRight size={16}/></button>}
+          <button type="button" className="catalog-inline" onClick={() => setCatalogOpen(true)}><Search size={18}/>Bausatznummer suchen<ChevronRight size={16}/></button>
           {kit.catalogSource && <a className="catalog-source" href={kit.catalogSource} target="_blank" rel="noopener noreferrer">Herstellerquelle{kit.catalogSeries ? " · " + kit.catalogSeries : ""}</a>}
           <div className="upload-row">
           <div className="upload-preview">{kit.image ? <img src={assetUrl(kit.image)} alt="Bausatzfoto"/> : <ImagePlus size={27}/>}</div>
@@ -206,7 +199,6 @@ function EditorDialog({ editor, shelves, onClose, onSave, onDelete }: {
             </select></label>
             <label>Kaufpreis (€)<input inputMode="decimal" value={kit.price} onChange={e => update("price",e.target.value)} placeholder="optional"/></label>
           </div>
-          <label className="check-label"><input type="checkbox" checked={learnScan} onChange={e=>setLearnScan(e.target.checked)}/>Geprüfte Angaben in die private Scan-Datenbank übernehmen</label>
           <fieldset className="accessory-editor">
             <legend>Zurüstartikel</legend>
             <p>Felgen, Detail-Up-Sätze und weiteres Zubehör für diesen Bausatz.</p>
@@ -301,9 +293,9 @@ export default function Home() {
   const [records, setRecords] = useState<RecordItem[]>([]);
   const [page, setPage] = useState<Page>("overview");
   const [editor, setEditor] = useState<Editor | null>(null);
-  const [scanOpen, setScanOpen] = useState(false);
+  const [lookupOpen, setLookupOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
-  const closeScan = useCallback(() => setScanOpen(false), []);
+  const closeLookup = useCallback(() => setLookupOpen(false), []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -316,7 +308,14 @@ export default function Home() {
   const [keepFirst, setKeepFirst] = useState("");
   const [keepSecond, setKeepSecond] = useState("");
   const closeEditor = useCallback(() => setEditor(null), []);
-  const selectCatalog = (item: CatalogItem) => setEditor({kind:"kit",draft:applyCatalog(blankKit(),item)});
+  const selectSearch = (item: SearchKit) => {
+    setLookupOpen(false);
+    setEditor({kind:"kit",draft:{...blankKit(),...searchDetails(item),...(page==="projects" ? {status:"Geplant" as const} : {})}});
+  };
+  const manualSearch = (manufacturer:string,number:string) => {
+    setLookupOpen(false);
+    setEditor({kind:"kit",draft:{...blankKit(),manufacturer,number,...(page==="projects" ? {status:"Geplant" as const} : {})}});
+  };
   const reload = useCallback(async () => {
     try { const r = await request(); setRecords(r.records); setError(""); }
     catch (e) { setError((e as Error).message); }
@@ -330,12 +329,12 @@ export default function Home() {
     return ()=>window.removeEventListener("workshop-updated",updated);
   },[reload]);
   useEffect(() => {
-    if (editor || scanOpen || importOpen) return;
+    if (editor || lookupOpen || importOpen) return;
     const onVisible = () => { if (document.visibilityState === "visible") void reload(); };
     document.addEventListener("visibilitychange", onVisible);
     const timer = window.setInterval(onVisible, 30000);
     return () => { document.removeEventListener("visibilitychange", onVisible); clearInterval(timer); };
-  }, [editor, scanOpen, importOpen, reload]);
+  }, [editor, lookupOpen, importOpen, reload]);
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(""), 3000); return () => clearTimeout(t); }, [notice]);
   const kits = useMemo(() => records.filter((r): r is Kit => r.kind === "kit"), [records]);
   const shelves = useMemo(() => records.filter((r): r is Shelf => r.kind === "shelf" && !isShelfGroup(r.id)).sort((a,b) => a.name.localeCompare(b.name,"de",{numeric:true})), [records]);
@@ -363,14 +362,11 @@ export default function Home() {
     return (page !== "projects" || k.status === "Geplant" || k.status === "In Arbeit" || k.status === "Fertig") && (filter === "Alle" || k.status === filter) &&
       [k.name,k.manufacturer,k.number,k.scale,shelfMap.has(k.shelfId) ? shelfLabel(shelfMap.get(k.shelfId)!) : ""].join(" ").toLocaleLowerCase("de").includes(q);
   });
-  async function save(record: unknown, original?: RecordItem, learnScan?:boolean) {
+  async function save(record: unknown, original?: RecordItem) {
     const r = original ? await request("PUT",{id:original.id,version:original.version,record}) : await request("POST",record);
     setRecords(prev => original ? prev.map(x => x.id === original.id ? r.record : x) : [r.record,...prev]);
     setEditor(null);
-    if(learnScan && r.record.kind==="kit") {
-      try {await saveScanReference(r.record);setNotice("Bausatz und Scan-Referenz gespeichert.");}
-      catch {setNotice("Bausatz gespeichert. Scan-Referenz konnte nicht gespeichert werden.");}
-    } else setNotice("Eintrag gespeichert.");
+    setNotice("Eintrag gespeichert.");
   }
   async function remove(item: RecordItem) {
     await request("DELETE",undefined,"?id=" + encodeURIComponent(item.id) + "&version=" + item.version);
@@ -429,13 +425,13 @@ export default function Home() {
         {page === "overview" ? <>
           <section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/>DEINE SAMMLUNG</div>
           <h1>Deine Werkstatt</h1><p>Deine Bausätze, Bauprojekte und Regalplätze an einem Ort.</p>
-          <div className="hero-actions"><button className="primary-btn" onClick={() => setScanOpen(true)}><ScanLine size={19}/>Foto scannen</button><button className="secondary-btn" onClick={() => setEditor({kind:"kit"})}><Plus size={18}/>Manuell hinzufügen</button></div></div>
+          <div className="hero-actions"><button className="primary-btn" onClick={() => setLookupOpen(true)}><Search size={19}/>Bausatz suchen</button><button className="secondary-btn" onClick={() => setEditor({kind:"kit"})}><Plus size={18}/>Manuell hinzufügen</button></div></div>
           <div className="hero-art"><img src={assetUrl("/branding/modellbau-schmiede.png")} alt="Modellbau Schmiede"/></div></section>
           <section className="stats" aria-label="Sammlungsübersicht">{stats.map(s => <button className="stat" key={s.label} onClick={s.action}>
             <span className={"stat-icon " + s.tone}><s.icon size={22} strokeWidth={1.8}/></span><span className="stat-text"><strong>{loading ? "–" : s.value}</strong><span>{s.label}</span></span><ChevronRight className="stat-arrow" size={16}/>
           </button>)}</section>
           <section className="collection-section"><div className="section-head"><div><div className="eyebrow muted-eyebrow">SAMMLUNG</div><h2>Zuletzt erfasst</h2></div>
-            <div className="page-actions"><button className="outline-btn" onClick={() => navigate("catalog")}><BookOpen size={16}/>Katalog</button><button className="outline-btn" onClick={() => navigate("kits")}>Alle Bausätze <ChevronRight size={16}/></button></div></div>
+            <div className="page-actions"><button className="outline-btn" onClick={() => navigate("catalog")}><Search size={16}/>Bausatzsuche</button><button className="outline-btn" onClick={() => navigate("kits")}>Alle Bausätze <ChevronRight size={16}/></button></div></div>
             <p className="section-description">Deine Bausätze im Überblick. Beispieldaten kannst du jederzeit bearbeiten.</p>
             {loading ? <div className="empty"><LoaderCircle className="spin"/> Sammlung wird geladen …</div> :
               kits.length ? <div className="card-grid">{kits.slice(0, 3).map(k => <KitCard key={k.id} kit={k} shelf={shelfMap.get(k.shelfId)} onClick={() => setEditor({kind:"kit",item:k})}/>)}</div> :
@@ -465,10 +461,9 @@ export default function Home() {
             </section>;
           })}</div>
         </> : page === "catalog" ? <>
-          <div className="page-head"><div><div className="eyebrow muted-eyebrow">SAMMLUNG</div><h1>Bausatzkatalog</h1><p>Die vorgegebenen Katalogeinträge wurden entfernt. Erfasse Bausätze per Scan oder manuell.</p></div></div>
-          <CatalogBrowser onSelect={selectCatalog}/>
-          <div className="page-actions"><button className="primary-btn" onClick={()=>setScanOpen(true)}><ScanLine size={17}/>Foto scannen</button>
-            <button className="secondary-btn" onClick={()=>setEditor({kind:"kit"})}><Plus size={17}/>Manuell hinzufügen</button></div>
+          <div className="page-head"><div><div className="eyebrow muted-eyebrow">SAMMLUNG</div><h1>Bausatzsuche</h1><p>Bausätze anhand ihrer Hersteller- und Artikelnummer finden.</p></div></div>
+          <KitSearch kits={kits} onSelect={selectSearch} onManual={manualSearch}/>
+          <div className="page-actions"><button className="secondary-btn" onClick={()=>setEditor({kind:"kit"})}><Plus size={17}/>Manuell hinzufügen</button></div>
         </> : page === "shelves" ? <>
           <div className="page-head"><div><div className="eyebrow muted-eyebrow">LAGERUNG</div><h1>Regale</h1><p>Verwalte deine Regale, Fächer und die zugeordneten Bausätze.</p></div></div>
           {shelfGroups.map(g => {
@@ -489,7 +484,7 @@ export default function Home() {
         </> : <>
           <div className="page-head"><div><div className="eyebrow muted-eyebrow">{page === "kits" ? "SAMMLUNG" : "WERKBANK"}</div><h1>{title}</h1>
           <p>{page === "kits" ? "Alle Bausätze deiner Sammlung." : "Geplante, begonnene und fertig gebaute Modelle."}</p></div>
-          <div className="page-actions">{page === "kits" && <button className="secondary-btn" onClick={() => setImportOpen(true)}><FileUp size={18}/>Importieren</button>}<button className="secondary-btn" onClick={() => setScanOpen(true)}><ScanLine size={18}/>Foto scannen</button><button className="primary-btn" onClick={() => setEditor(page === "projects" ? {kind:"kit",draft:{...blankKit(),status:"Geplant"}} : {kind:"kit"})}><Plus size={18}/>{page === "projects" ? "Projekt planen" : "Bausatz hinzufügen"}</button></div></div>
+          <div className="page-actions">{page === "kits" && <button className="secondary-btn" onClick={() => setImportOpen(true)}><FileUp size={18}/>Importieren</button>}<button className="secondary-btn" onClick={() => setLookupOpen(true)}><Search size={18}/>Bausatz suchen</button><button className="primary-btn" onClick={() => setEditor(page === "projects" ? {kind:"kit",draft:{...blankKit(),status:"Geplant"}} : {kind:"kit"})}><Plus size={18}/>{page === "projects" ? "Projekt planen" : "Bausatz hinzufügen"}</button></div></div>
           <div className="toolbar"><div className="search"><Search size={18}/><input aria-label="Bausätze suchen" placeholder="Modell, Hersteller oder Regal suchen" value={search} onChange={e => setSearch(e.target.value)}/></div>
           <div className="filter"><Settings2 size={17}/><select aria-label="Status filtern" value={filter} onChange={e => setFilter(e.target.value)}><option>Alle</option>{statuses.filter(s => page !== "projects" || ["Geplant","In Arbeit","Fertig"].includes(s)).map(s => <option key={s}>{s}</option>)}</select></div></div>
           <div className="result-count">{visible.length} {visible.length === 1 ? "Eintrag" : "Einträge"}</div>
@@ -500,10 +495,10 @@ export default function Home() {
         <footer className="footer"><BrandMark/><span>Modellbau Schmiede</span><i/>Dein privater Arbeitsbereich</footer>
       </main>
     </div>
-    {scanOpen && <ScanDialog kits={kits} onClose={closeScan} onDraft={draft => { setScanOpen(false); setEditor({kind:"kit",scanned:true,draft:page === "projects" ? {...draft,status:"Geplant"} : draft}); }}/>}
+    {lookupOpen && <KitSearchDialog kits={kits} onClose={closeLookup} onSelect={selectSearch} onManual={manualSearch}/>}
     {settingsOpen && <WorkspaceSettings onClose={()=>setSettingsOpen(false)} sync={sync}/>}
     {importOpen && <ImportDialog records={records} request={request} onClose={() => setImportOpen(false)} onDone={reload}/>}
-    {editor && <EditorDialog key={editor.kind + (editor.item?.id || "new")} editor={editor} shelves={shelves} onClose={closeEditor} onSave={save} onDelete={remove}/>}
+    {editor && <EditorDialog key={editor.kind + (editor.item?.id || "new")} editor={editor} shelves={shelves} kits={kits} onClose={closeEditor} onSave={save} onDelete={remove}/>}
     {deleteAllOpen && <div className="overlay"><div className="dialog" role="dialog" aria-modal="true" aria-labelledby="delete-all-title">
       <div className="dialog-head"><div><div className="eyebrow">SAMMLUNG</div><h2 id="delete-all-title">Zwei Bausätze behalten</h2></div></div>
       <p>Wähle die beiden Einträge, die erhalten bleiben sollen.</p>

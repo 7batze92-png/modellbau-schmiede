@@ -82,7 +82,7 @@ export default function ImportDialog({ records, request, onClose, onDone }: {
       await onDone();
     } finally { setBusy(false); }
   }
-  return <div className="overlay"><div className="dialog scan-dialog" role="dialog" aria-modal="true" aria-labelledby="import-title">
+  return <div className="overlay"><div className="dialog import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-title">
     <div className="dialog-head"><div><div className="eyebrow">SAMMLUNG</div><h2 id="import-title">Sammlung importieren</h2></div>
       <button className="icon-btn" onClick={onClose} disabled={busy} aria-label="Schließen"><X size={20}/></button></div>
     <p>Wähle eine Inventurdatei im JSON-Format. Vorhandene passende Einträge bleiben erhalten. Passende Beispieldaten werden übernommen.</p>

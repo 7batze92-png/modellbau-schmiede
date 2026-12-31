@@ -1,13 +1,13 @@
 import { shelfGroups, isShelfGroup, type RecordItem, type Shelf } from "./workshop";
 import { type AtelierEntry, linkedCategory } from "./atelier";
-import type { ScanReference } from "./scan-reference";
+import type { KitReference } from "./kit-reference";
 
 declare const __STATIC_WORKSHOP__: boolean;
 export const isStaticWorkshop = typeof __STATIC_WORKSHOP__ !== "undefined" && __STATIC_WORKSHOP__;
 export const assetUrl = (path:string) => isStaticWorkshop && path.startsWith("/")
   ? new URL("." + path, document.baseURI).href : path;
 
-export type Workspace = { format: 1; records: RecordItem[]; entries: AtelierEntry[]; scanReferences?: ScanReference[] };
+export type Workspace = { format: 1; records: RecordItem[]; entries: AtelierEntry[]; scanReferences?: KitReference[] };
 const initial = ():Workspace => ({format:1,records:shelfGroups.flatMap(g=>[
   {kind:"shelf" as const,id:g.id,name:g.name,version:1},
   {kind:"shelf" as const,id:g.id+"-fach-1",name:"Fach 1",parentId:g.id,version:1}

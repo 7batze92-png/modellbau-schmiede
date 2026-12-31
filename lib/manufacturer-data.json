@@ -495,7 +495,9 @@
     "number": "",
     "jan": "4905083065907",
     "scale": "1:24",
-    "source": "https://www.aoshima-bk.co.jp/en/product/4905083065907/"
+    "source": "https://www.aoshima-bk.co.jp/en/product/4905083065907/",
+    "series": "Snap Car",
+    "seriesNumber": "1-WH"
   },
   {
     "name": "Nissan F50 Cima/President '03",
@@ -503,7 +505,9 @@
     "number": "",
     "jan": "4905083061428",
     "scale": "1:24",
-    "source": "https://www.aoshima-bk.co.jp/en/product/4905083061428/"
+    "source": "https://www.aoshima-bk.co.jp/en/product/4905083061428/",
+    "series": "MODEL CAR",
+    "seriesNumber": "125"
   },
   {
     "name": "Nissan UF31 Leopard Ultima V30 Twincam Turbo '90",
@@ -511,7 +515,9 @@
     "number": "",
     "jan": "4905083069943",
     "scale": "1:24",
-    "source": "https://www.aoshima-bk.co.jp/en/product/4905083069943/"
+    "source": "https://www.aoshima-bk.co.jp/en/product/4905083069943/",
+    "series": "MODEL CAR",
+    "seriesNumber": "111"
   },
   {
     "name": "Nissan PS13 Silvia K's Dia-Package '91",
@@ -519,7 +525,9 @@
     "number": "",
     "jan": "4905083069929",
     "scale": "1:24",
-    "source": "https://www.aoshima-bk.co.jp/en/product/4905083069929/"
+    "source": "https://www.aoshima-bk.co.jp/en/product/4905083069929/",
+    "series": "MODEL CAR",
+    "seriesNumber": "13"
   },
   {
     "name": "C33 Laurel '91 Aero Custom",
@@ -527,7 +535,9 @@
     "number": "",
     "jan": "4905083202425",
     "scale": "1:24",
-    "source": "https://www.aoshima-bk.co.jp/en/product/4905083202425/"
+    "source": "https://www.aoshima-bk.co.jp/en/product/4905083202425/",
+    "series": "TUNED CAR",
+    "seriesNumber": "83"
   },
   {
     "name": "Y31 Cima Ohbayashi Ver. '89",
@@ -535,7 +545,9 @@
     "number": "",
     "jan": "4905083201077",
     "scale": "1:24",
-    "source": "https://www.aoshima-bk.co.jp/en/product/4905083201077/"
+    "source": "https://www.aoshima-bk.co.jp/en/product/4905083201077/",
+    "series": "TUNED CAR",
+    "seriesNumber": "14"
   },
   {
     "name": "C-West BNR34 Skyline GT-R '02",
@@ -543,7 +555,9 @@
     "number": "",
     "jan": "4905083069905",
     "scale": "1:24",
-    "source": "https://www.aoshima-bk.co.jp/en/product/4905083069905/"
+    "source": "https://www.aoshima-bk.co.jp/en/product/4905083069905/",
+    "series": "TUNED CAR",
+    "seriesNumber": "50"
   },
   {
     "name": "Nissan GC110 Skyline 2000GT '72",
@@ -551,7 +565,9 @@
     "number": "",
     "jan": "4905083202463",
     "scale": "1:24",
-    "source": "https://www.aoshima-bk.co.jp/en/product/4905083202463/"
+    "source": "https://www.aoshima-bk.co.jp/en/product/4905083202463/",
+    "series": "MODEL CAR",
+    "seriesNumber": "47"
   },
   {
     "name": "Insurance G50 President '89",
@@ -559,7 +575,9 @@
     "number": "",
     "jan": "4905083067888",
     "scale": "1:24",
-    "source": "https://www.aoshima-bk.co.jp/en/product/4905083067888/"
+    "source": "https://www.aoshima-bk.co.jp/en/product/4905083067888/",
+    "series": "TUNED CAR",
+    "seriesNumber": "84"
   },
   {
     "name": "Nissan KHC130 Laurel HT 2000SGX '72",
@@ -567,7 +585,9 @@
     "number": "",
     "jan": "4905083205006",
     "scale": "1:24",
-    "source": "https://www.aoshima-bk.co.jp/en/product/4905083205006/"
+    "source": "https://www.aoshima-bk.co.jp/en/product/4905083205006/",
+    "series": "MODEL CAR",
+    "seriesNumber": "14"
   },
   {
     "name": "Porsche 911 Carrera 3.2 Coupé (G-Modell)",
@@ -615,7 +635,9 @@
     "number": "",
     "jan": "4968728048413",
     "scale": "1:24",
-    "source": "https://www.fujimimokei.com/img/catalog.pdf"
+    "source": "https://www.fujimimokei.com/img/catalog.pdf",
+    "series": "Body Painted Series",
+    "seriesNumber": "1"
   },
   {
     "name": "Toyota Prius ZVW30 G Touring Selection Aqua Blue Metallic",
@@ -623,7 +645,9 @@
     "number": "",
     "jan": "4968728048420",
     "scale": "1:24",
-    "source": "https://www.fujimimokei.com/img/catalog.pdf"
+    "source": "https://www.fujimimokei.com/img/catalog.pdf",
+    "series": "Body Painted Series",
+    "seriesNumber": "2"
   },
   {
     "name": "Honda Civic Type R EK9 Spoon",
@@ -631,6 +655,8 @@
     "number": "",
     "jan": "4968728048406",
     "scale": "1:24",
-    "source": "https://www.fujimimokei.com/img/catalog.pdf"
+    "source": "https://www.fujimimokei.com/img/catalog.pdf",
+    "series": "Touge Series",
+    "seriesNumber": "11 EX-2"
   }
 ]

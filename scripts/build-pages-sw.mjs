@@ -10,7 +10,7 @@ async function walk(dir) {
   }
   return result;
 }
-const files=(await walk(root)).filter(p=>!p.includes(sep+"ocr"+sep) && !p.endsWith(sep+"sw.js")).sort();
+const files=(await walk(root)).filter(p=>!p.endsWith(sep+"sw.js")).sort();
 const digest=createHash("sha256");
 for(const file of files) {digest.update(relative(root,file));digest.update(await readFile(file));}
 const version=digest.digest("hex").slice(0,16);

@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "dev:pages": "vite --config vite.pages.config.ts",
     "build:pages": "vite build --config vite.pages.config.ts && node scripts/build-pages-sw.mjs",
@@ -13,8 +15,7 @@
   "dependencies": {
     "lucide-react": "1.31.0",
     "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "tesseract.js": "7.0.0"
+    "react-dom": "19.2.6"
   },
   "devDependencies": {
     "@types/node": "22.19.19",
